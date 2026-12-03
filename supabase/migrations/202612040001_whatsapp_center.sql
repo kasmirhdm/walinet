@@ -82,13 +82,13 @@ CREATE POLICY "wa_consent_owner" ON public.wa_contact_consent FOR ALL TO authent
   USING (owner_id = auth.uid() OR public.is_walinet_admin())
   WITH CHECK (owner_id = auth.uid() OR public.is_walinet_admin());
 
+-- Browser clients can inspect queue state but only trusted server functions may enqueue/update jobs.
 DROP POLICY IF EXISTS "wa_queue_owner" ON public.wa_message_queue;
-CREATE POLICY "wa_queue_owner" ON public.wa_message_queue FOR ALL TO authenticated
-  USING (owner_id = auth.uid() OR public.is_walinet_admin())
-  WITH CHECK (owner_id = auth.uid() OR public.is_walinet_admin());
+CREATE POLICY "wa_queue_select_owner" ON public.wa_message_queue FOR SELECT TO authenticated
+  USING (owner_id = auth.uid() OR public.is_walinet_admin());
 
 DROP POLICY IF EXISTS "wa_log_owner" ON public.wa_message_log;
 CREATE POLICY "wa_log_owner" ON public.wa_message_log FOR SELECT TO authenticated
   USING (owner_id = auth.uid() OR public.is_walinet_admin());
 
--- Logs are read-only to browser clients. Queue processing and webhook ingestion are server-side.
+-- Queue writes, message-log writes and webhook ingestion are server-side only (service role).
